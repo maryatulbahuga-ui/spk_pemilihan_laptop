@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPK-SAW · Pemilihan Laptop Terbaik</title>
+<style>
+  :root{
+    --bg:#0f1310;
+    --panel:#161c17;
+    --panel-2:#1c231d;
+    --line:#2a332b;
+    --ink:#e9ede8;
+    --ink-dim:#9aa79b;
+    --accent:#c9f24d;
+    --accent-dim:#7c8f3f;
+    --cost:#f2794d;
+    --benefit:#4dc9f2;
+    --mono: "IBM Plex Mono","SFMono-Regular",Consolas,monospace;
+    --sans: "IBM Plex Sans","Segoe UI",Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--sans); padding:0 0 80px;
+    -webkit-font-smoothing:antialiased;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  header{
+    padding:36px 5vw 24px;
+    border-bottom:1px solid var(--line);
+    background:
+      linear-gradient(180deg, rgba(201,242,77,0.05), transparent 60%);
+  }
+  .eyebrow{
+    font-family:var(--mono); font-size:12px; letter-spacing:.14em;
+    color:var(--accent); text-transform:uppercase; margin-bottom:10px;
+  }
+  h1{ font-size:clamp(26px,4vw,40px); margin:0 0 8px; font-weight:700; letter-spacing:-0.01em;}
+  .sub{ color:var(--ink-dim); max-width:640px; line-height:1.5; font-size:14.5px;}
+
+  main{ padding:32px 5vw; display:flex; flex-direction:column; gap:28px; max-width:1400px; margin:0 auto;}
+
+  .panel{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:22px 24px;
+  }
+  .panel-head{
+    display:flex; align-items:baseline; justify-content:space-between; gap:12px;
+    margin-bottom:16px; flex-wrap:wrap;
+  }
+  .panel-head h2{ font-size:15px; margin:0; text-transform:uppercase; letter-spacing:.08em; font-weight:600;}
+  .panel-head .num{ font-family:var(--mono); color:var(--accent); margin-right:8px;}
+  .hint{ color:var(--ink-dim); font-size:12.5px;}
+
+  button{
+    font-family:var(--sans); font-weight:600; font-size:13px;
+    border-radius:6px; border:1px solid var(--line); cursor:pointer;
+    padding:8px 14px; background:var(--panel-2); color:var(--ink);
+    transition:all .15s ease;
+  }
+  button:hover{ border-color:var(--accent-dim); }
+  button.primary{ background:var(--accent); color:#12160f; border-color:var(--accent);}
+  button.primary:hover{ filter:brightness(1.08); }
+  button.ghost{ background:transparent; }
+  button.small{ padding:5px 10px; font-size:12px; }
+  button.danger{ color:var(--cost); }
+
+  .btn-row{ display:flex; gap:10px; flex-wrap:wrap; }
+
+  table{ width:100%; border-collapse:collapse; font-size:13.5px; }
+  th, td{ padding:8px 10px; text-align:left; border-bottom:1px solid var(--line); }
+  th{ font-family:var(--mono); font-size:11px; letter-spacing:.06em; color:var(--ink-dim); text-transform:uppercase; font-weight:500; }
+  td input[type="text"], td input[type="number"]{
+    background:var(--panel-2); border:1px solid var(--line); color:var(--ink);
+    border-radius:5px; padding:6px 8px; font-family:var(--sans); font-size:13.5px; width:100%;
+  }
+  td input[type="number"]{ font-family:var(--mono); }
+  select{
+    background:var(--panel-2); border:1px solid var(--line); color:var(--ink);
+    border-radius:5px; padding:6px 8px; font-size:12.5px; font-family:var(--mono);
+  }
+  .tag{
+    font-family:var(--mono); font-size:10.5px; padding:2px 7px; border-radius:20px;
+    letter-spacing:.04em; text-transform:uppercase; font-weight:600;
+  }
+  .tag.benefit{ background:rgba(77,201,242,.14); color:var(--benefit); }
+  .tag.cost{ background:rgba(242,121,77,.14); color:var(--cost); }
+
+  .matrix-table{ overflow-x:auto; }
+  .matrix-table table{ min-width:600px; }
+  .num-cell{ font-family:var(--mono); text-align:right; }
+  .weight-row td{ font-family:var(--mono); color:var(--ink-dim); font-size:12px; }
+
+  .weight-sum{ font-family:var(--mono); font-size:12.5px; margin-top:10px; }
+  .weight-sum.ok{ color:var(--accent); }
+  .weight-sum.bad{ color:var(--cost); }
+
+  .rank-list{ display:flex; flex-direction:column; gap:10px; }
+  .rank-item{
+    display:flex; align-items:center; gap:16px;
+    background:var(--panel-2); border:1px solid var(--line); border-radius:8px;
+    padding:14px 18px;
+  }
+  .rank-item.first{ border-color:var(--accent); background:linear-gradient(90deg, rgba(201,242,77,.08), transparent); }
+  .rank-num{ font-family:var(--mono); font-size:20px; color:var(--ink-dim); width:34px; }
+  .rank-item.first .rank-num{ color:var(--accent); }
+  .rank-name{ flex:1; font-weight:600; font-size:15px; }
+  .rank-bar-wrap{ flex:2; background:var(--bg); border-radius:4px; height:8px; overflow:hidden; }
+  .rank-bar{ height:100%; background:var(--accent-dim); }
+  .rank-item.first .rank-bar{ background:var(--accent); }
+  .rank-score{ font-family:var(--mono); font-size:14px; width:70px; text-align:right; }
+  .medal{ font-size:18px; }
+
+  .steps{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin-top:4px;}
+  .step{ background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:14px 16px; }
+  .step .k{ font-family:var(--mono); color:var(--accent); font-size:11px; letter-spacing:.08em; text-transform:uppercase;}
+  .step p{ font-size:12.5px; color:var(--ink-dim); line-height:1.5; margin:6px 0 0;}
+  code{ font-family:var(--mono); background:var(--bg); padding:1px 5px; border-radius:4px; color:var(--accent);}
+
+  footer{ padding:20px 5vw; color:var(--ink-dim); font-size:12px; text-align:center; }
+
+  ::-webkit-scrollbar{ height:8px; width:8px; }
+  ::-webkit-scrollbar-thumb{ background:var(--line); border-radius:4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Sistem Pendukung Keputusan · Metode SAW</div>
+  <h1>Pemilihan Laptop Terbaik</h1>
+  <p class="sub">Alat bantu keputusan berbasis metode <strong>Simple Additive Weighting (SAW)</strong>. Ubah alternatif, kriteria, bobot, dan nilai di bawah — sistem menghitung normalisasi dan perangkingan secara otomatis.</p>
+</header>
+
+<main>
+
+  <!-- KRITERIA -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2><span class="num">01</span>Kriteria &amp; Bobot</h2>
+      <div class="btn-row">
+        <button class="small ghost" onclick="addCriterion()">+ Tambah Kriteria</button>
+      </div>
+    </div>
+    <div class="matrix-table">
+      <table id="criteria-table">
+        <thead>
+          <tr><th>Nama Kriteria</th><th>Tipe</th><th>Bobot (0–1)</th><th></th></tr>
+        </thead>
+        <tbody id="criteria-body"></tbody>
+      </table>
+    </div>
+    <div id="weight-sum" class="weight-sum"></div>
+  </section>
+
+  <!-- ALTERNATIF -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2><span class="num">02</span>Alternatif &amp; Nilai</h2>
+      <div class="btn-row">
+        <button class="small ghost" onclick="addAlternative()">+ Tambah Alternatif</button>
+      </div>
+    </div>
+    <div class="hint" style="margin-bottom:12px;">Isi nilai tiap alternatif untuk setiap kriteria sesuai satuannya masing-masing (mis. juta rupiah, GB, skor 1–100).</div>
+    <div class="matrix-table">
+      <table id="alt-table">
+        <thead id="alt-thead"></thead>
+        <tbody id="alt-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="btn-row" style="justify-content:center;">
+    <button class="primary" onclick="hitung()" style="padding:12px 32px; font-size:14px;">Hitung Ranking (Proses SAW)</button>
+  </div>
+
+  <!-- NORMALISASI -->
+  <section class="panel" id="norm-panel" style="display:none;">
+    <div class="panel-head">
+      <h2><span class="num">03</span>Matriks Normalisasi (R)</h2>
+      <div class="hint">Benefit: <code>r = x / max(x)</code> &nbsp;·&nbsp; Cost: <code>r = min(x) / x</code></div>
+    </div>
+    <div class="matrix-table"><table id="norm-table"></table></div>
+  </section>
+
+  <!-- TERBOBOT -->
+  <section class="panel" id="weighted-panel" style="display:none;">
+    <div class="panel-head">
+      <h2><span class="num">04</span>Matriks Terbobot &amp; Nilai Preferensi (V)</h2>
+      <div class="hint">Vi = Σ (wj × rij)</div>
+    </div>
+    <div class="matrix-table"><table id="weighted-table"></table></div>
+  </section>
+
+  <!-- RANKING -->
+  <section class="panel" id="rank-panel" style="display:none;">
+    <div class="panel-head">
+      <h2><span class="num">05</span>Hasil Ranking</h2>
+      <div class="hint">Diurutkan dari nilai preferensi (Vi) tertinggi</div>
+    </div>
+    <div class="rank-list" id="rank-list"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Cara Kerja Metode SAW</h2></div>
+    <div class="steps">
+      <div class="step"><div class="k">Langkah 1</div><p>Susun matriks keputusan X dari nilai setiap alternatif pada setiap kriteria.</p></div>
+      <div class="step"><div class="k">Langkah 2</div><p>Normalisasi tiap kolom: kriteria <em>benefit</em> dibagi nilai maksimum kolom, kriteria <em>cost</em> memakai nilai minimum dibagi nilai sel.</p></div>
+      <div class="step"><div class="k">Langkah 3</div><p>Kalikan setiap nilai matriks normalisasi (R) dengan bobot kriteria (W) yang bersangkutan.</p></div>
+      <div class="step"><div class="k">Langkah 4</div><p>Jumlahkan hasil perkalian per baris untuk mendapatkan nilai preferensi (Vi) tiap alternatif.</p></div>
+      <div class="step"><div class="k">Langkah 5</div><p>Ranking tertinggi Vi = alternatif terbaik yang direkomendasikan sistem.</p></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>Dibangun untuk Tugas SPK Berbasis AI · Metode Simple Additive Weighting (SAW)</footer>
+
+<script>
+let criteria = [
+  { name: "Harga (Juta Rp)", type: "cost", weight: 0.30 },
+  { name: "RAM (GB)", type: "benefit", weight: 0.25 },
+  { name: "Penyimpanan SSD (GB)", type: "benefit", weight: 0.20 },
+  { name: "Skor Performa & Baterai", type: "benefit", weight: 0.25 },
+];
+
+let alternatives = [
+  { name: "Laptop A", values: [8.5, 8, 512, 78] },
+  { name: "Laptop B", values: [12.0, 16, 512, 90] },
+  { name: "Laptop C", values: [7.0, 8, 256, 70] },
+  { name: "Laptop D", values: [10.5, 16, 1024, 85] },
+  { name: "Laptop E", values: [9.2, 8, 512, 80] },
+];
+
+function addCriterion(){
+  criteria.push({ name: "Kriteria Baru", type: "benefit", weight: 0 });
+  alternatives.forEach(a => a.values.push(0));
+  renderCriteria(); renderAlternatives();
+}
+function removeCriterion(idx){
+  if(criteria.length <= 2){ alert("Minimal 2 kriteria."); return; }
+  criteria.splice(idx,1);
+  alternatives.forEach(a => a.values.splice(idx,1));
+  renderCriteria(); renderAlternatives();
+}
+function addAlternative(){
+  alternatives.push({ name: "Alternatif Baru", values: criteria.map(()=>0) });
+  renderAlternatives();
+}
+function removeAlternative(idx){
+  if(alternatives.length <= 2){ alert("Minimal 2 alternatif."); return; }
+  alternatives.splice(idx,1);
+  renderAlternatives();
+}
+
+function renderCriteria(){
+  const body = document.getElementById('criteria-body');
+  body.innerHTML = '';
+  criteria.forEach((c, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" value="${c.name}" oninput="criteria[${i}].name=this.value; renderAlternatives()"></td>
+      <td>
+        <select onchange="criteria[${i}].type=this.value">
+          <option value="benefit" ${c.type==='benefit'?'selected':''}>Benefit</option>
+          <option value="cost" ${c.type==='cost'?'selected':''}>Cost</option>
+        </select>
+      </td>
+      <td><input type="number" step="0.01" min="0" max="1" value="${c.weight}" oninput="criteria[${i}].weight=parseFloat(this.value)||0; updateWeightSum()"></td>
+      <td><button class="small danger ghost" onclick="removeCriterion(${i})">Hapus</button></td>
+    `;
+    body.appendChild(tr);
+  });
+  updateWeightSum();
+}
+
+function updateWeightSum(){
+  const sum = criteria.reduce((s,c)=>s+ (parseFloat(c.weight)||0), 0);
+  const el = document.getElementById('weight-sum');
+  el.textContent = `Total bobot = ${sum.toFixed(3)} ${Math.abs(sum-1) < 0.001 ? '(valid, = 1.000)' : '(harus berjumlah 1.000)'}`;
+  el.className = 'weight-sum ' + (Math.abs(sum-1) < 0.001 ? 'ok' : 'bad');
+}
+
+function renderAlternatives(){
+  const thead = document.getElementById('alt-thead');
+  const tbody = document.getElementById('alt-body');
+  thead.innerHTML = '<tr><th>Alternatif</th>' + criteria.map(c=>`<th>${c.name} <span class="tag ${c.type}">${c.type}</span></th>`).join('') + '<th></th></tr>';
+  tbody.innerHTML = '';
+  alternatives.forEach((a, ai) => {
+    const tr = document.createElement('tr');
+    let cells = `<td><input type="text" value="${a.name}" oninput="alternatives[${ai}].name=this.value"></td>`;
+    criteria.forEach((c, ci) => {
+      cells += `<td class="num-cell"><input type="number" step="any" value="${a.values[ci] ?? 0}" oninput="alternatives[${ai}].values[${ci}]=parseFloat(this.value)||0"></td>`;
+    });
+    cells += `<td><button class="small danger ghost" onclick="removeAlternative(${ai})">Hapus</button></td>`;
+    tr.innerHTML = cells;
+    tbody.appendChild(tr);
+  });
+}
+
+function hitung(){
+  const sumW = criteria.reduce((s,c)=>s+(parseFloat(c.weight)||0),0);
+  if(Math.abs(sumW - 1) > 0.005){
+    if(!confirm(`Total bobot saat ini ${sumW.toFixed(3)}, idealnya = 1.000. Lanjutkan perhitungan tetap dengan bobot ini?`)) return;
+  }
+
+  const n = alternatives.length, m = criteria.length;
+
+  // matriks X
+  const X = alternatives.map(a => a.values.map(v => parseFloat(v) || 0));
+
+  // normalisasi
+  const R = [];
+  for(let j=0;j<m;j++){
+    const col = X.map(row => row[j]);
+    const max = Math.max(...col);
+    const min = Math.min(...col);
+    for(let i=0;i<n;i++){
+      if(!R[i]) R[i] = [];
+      if(criteria[j].type === 'benefit'){
+        R[i][j] = max === 0 ? 0 : X[i][j] / max;
+      } else {
+        R[i][j] = X[i][j] === 0 ? 0 : min / X[i][j];
+      }
+    }
+  }
+
+  // terbobot & V
+  const Wt = [];
+  const V = [];
+  for(let i=0;i<n;i++){
+    Wt[i] = [];
+    let vi = 0;
+    for(let j=0;j<m;j++){
+      const val = R[i][j] * (parseFloat(criteria[j].weight)||0);
+      Wt[i][j] = val;
+      vi += val;
+    }
+    V[i] = vi;
+  }
+
+  renderNorm(X, R);
+  renderWeighted(Wt, V);
+  renderRanking(V);
+
+  document.getElementById('norm-panel').style.display = 'block';
+  document.getElementById('weighted-panel').style.display = 'block';
+  document.getElementById('rank-panel').style.display = 'block';
+  document.getElementById('rank-panel').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function renderNorm(X, R){
+  const table = document.getElementById('norm-table');
+  let html = '<thead><tr><th>Alternatif</th>' + criteria.map(c=>`<th>${c.name}</th>`).join('') + '</tr></thead><tbody>';
+  alternatives.forEach((a,i)=>{
+    html += `<tr><td>${a.name}</td>` + R[i].map((v,j)=>`<td class="num-cell">${v.toFixed(4)} <span class="hint">(x=${X[i][j]})</span></td>`).join('') + '</tr>';
+  });
+  html += '</tbody>';
+  table.innerHTML = html;
+}
+
+function renderWeighted(Wt, V){
+  const table = document.getElementById('weighted-table');
+  let html = '<thead><tr><th>Alternatif</th>' + criteria.map(c=>`<th>${c.name} (w=${c.weight})</th>`).join('') + '<th>Vi (Total)</th></tr></thead><tbody>';
+  alternatives.forEach((a,i)=>{
+    html += `<tr><td>${a.name}</td>` + Wt[i].map(v=>`<td class="num-cell">${v.toFixed(4)}</td>`).join('') + `<td class="num-cell" style="color:var(--accent); font-weight:600;">${V[i].toFixed(4)}</td></tr>`;
+  });
+  html += '</tbody>';
+  table.innerHTML = html;
+}
+
+function renderRanking(V){
+  const ranked = alternatives.map((a,i)=>({ name:a.name, score:V[i] }))
+    .sort((a,b)=>b.score-a.score);
+  const maxScore = ranked[0]?.score || 1;
+  const medals = ['🥇','🥈','🥉'];
+  const list = document.getElementById('rank-list');
+  list.innerHTML = ranked.map((r,idx)=>`
+    <div class="rank-item ${idx===0?'first':''}">
+      <div class="rank-num">${String(idx+1).padStart(2,'0')}</div>
+      <div class="rank-name">${r.name} ${idx<3?`<span class="medal">${medals[idx]}</span>`:''}</div>
+      <div class="rank-bar-wrap"><div class="rank-bar" style="width:${(r.score/maxScore*100).toFixed(1)}%"></div></div>
+      <div class="rank-score">${r.score.toFixed(4)}</div>
+    </div>
+  `).join('');
+}
+
+renderCriteria();
+renderAlternatives();
+</script>
+
+</body>
+</html>
